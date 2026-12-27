@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
+  const id = useId();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({ username: "", password: "" });
@@ -33,31 +34,55 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-      <h1 className="text-2xl font-bold">{mode === "login" ? "登录" : "注册"}</h1>
-      <p className="text-sm text-zinc-500">
-        {mode === "login"
-          ? "登录后查看你自己的账本。"
-          : "创建一个账号开始记账，账号和密码都至少 6 位。"}
-      </p>
+    <form onSubmit={submit} className="card auth-card">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-xl font-semibold text-text">{mode === "login" ? "登录" : "注册"}</h1>
+        <p className="text-sm text-text-secondary">
+          {mode === "login"
+            ? "登录后查看你自己的账本。"
+            : "创建一个账号开始记账，账号和密码都至少 6 位。"}
+        </p>
+      </div>
 
-      <input
-        className="w-full rounded-md border px-3 py-2"
-        placeholder="账号（至少 6 位）"
-        value={form.username}
-        onChange={(e) => setForm({ ...form, username: e.target.value })}
-      />
-      <input
-        className="w-full rounded-md border px-3 py-2"
-        placeholder="密码（至少 6 位）"
-        type="password"
-        value={form.password}
-        onChange={(e) => setForm({ ...form, password: e.target.value })}
-      />
+      <div className="flex flex-col gap-4">
+        <div className="field">
+          <label className="field-label" htmlFor={`${id}-username`}>
+            账号
+          </label>
+          <input
+            id={`${id}-username`}
+            name="username"
+            className="input"
+            placeholder="至少 6 位"
+            autoComplete="username"
+            value={form.username}
+            onChange={(e) => setForm({ ...form, username: e.target.value })}
+          />
+        </div>
+        <div className="field">
+          <label className="field-label" htmlFor={`${id}-password`}>
+            密码
+          </label>
+          <input
+            id={`${id}-password`}
+            name="password"
+            className="input"
+            placeholder="至少 6 位"
+            type="password"
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+          />
+        </div>
+      </div>
 
-      {error && <p className="text-sm text-rose-600">{error}</p>}
+      {error && (
+        <p className="alert-error" role="alert">
+          {error}
+        </p>
+      )}
 
-      <button className="w-full rounded-md bg-black px-4 py-2 text-white disabled:opacity-60" disabled={loading}>
+      <button className="btn btn-primary btn-lg w-full" disabled={loading}>
         {loading ? "处理中..." : mode === "login" ? "登录" : "注册"}
       </button>
     </form>
